@@ -1,0 +1,52 @@
+"""Price one load from the command line. Example:
+
+python predict.py --pickup Lexington --delivery "Fort Wayne" --distance 360 --equipment "Dry Van" --weight 32000 --date 2025-12-15
+"""
+import argparse
+import sys
+
+import pandas as pd
+
+sys.path.insert(0, "src")
+from common import is_outlier, load
+from error_analysis import fold_errors
+from intervals import price_range, range_margin
+from models import EQUIPMENT, final_model
+from validate import time_folds
+
+parser = argparse.ArgumentParser(description="Price one freight load.")
+parser.add_argument("--pickup", required=True)
+parser.add_argument("--delivery", required=True)
+parser.add_argument("--distance", required=True, type=float, help="miles")
+parser.add_argument("--equipment", required=True, choices=EQUIPMENT)
+parser.add_argument("--weight", required=True, type=float, help="pounds")
+parser.add_argument("--date", required=True, type=pd.Timestamp, help="YYYY-MM-DD")
+parser.add_argument("--market-index", type=float, help="default: that day's median in the data")
+args = parser.parse_args()
+if args.distance <= 0 or args.weight <= 0:
+    parser.error("distance and weight must be above 0")
+
+train = load("data/train_test.csv")
+known = pd.concat([train, load("data/validation.csv")])
+
+
+def coordinates(side, city):
+    match = known[known[side] == city]
+    if match.empty:
+        parser.error(f"unknown {side} city: {city}")
+    return {f"{side}_lat": match[f"{side}_lat"].iloc[0], f"{side}_lon": match[f"{side}_lon"].iloc[0]}
+
+
+market_index = args.market_index
+if market_index is None:
+    market_index = known.loc[known["date"] == args.date, "market_index"].median()
+    if pd.isna(market_index):
+        parser.error("no market_index for this date, so please give --market-index")
+
+one_load = pd.DataFrame([{"pickup": args.pickup, "delivery": args.delivery, "distance": args.distance,
+                          "equipment": args.equipment, "weight": args.weight, "date": args.date,
+                          "market_index": market_index,
+                          **coordinates("pickup", args.pickup), **coordinates("delivery", args.delivery)}])
+price = final_model().fit(train[~is_outlier(train, train)]).predict(one_load).iloc[0]
+low, high = price_range(price, range_margin(fold_errors(time_folds(train))))
+print(f"Predicted rate: ${price:,.2f}   likely range: ${low:,.0f} to ${high:,.0f}")

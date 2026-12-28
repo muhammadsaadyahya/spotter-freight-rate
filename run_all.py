@@ -1,0 +1,25 @@
+"""Run the whole project:  python run_all.py   (from the repo root)"""
+import subprocess
+import sys
+
+STEPS = [
+    ["src/data_checks.py"],         # what is wrong with the data
+    ["src/validate.py"],            # folds and baselines
+    ["src/compare.py"],             # every model in one table
+    ["src/robustness.py"],          # calendar features rediscovered on Jan-Jun
+    ["src/make_predictions.py"],    # train on Jan-Oct, write both prediction files
+    ["src/sanity_checks.py"],       # do the predictions look like real prices?
+    ["src/error_analysis.py"],      # where the model fails
+    ["src/intervals.py"],           # a likely price range for every load
+    ["src/retraining.py"],          # does monthly retraining help?
+    ["src/drift_check.py"],         # monitoring check that catches quote_signal
+    ["src/plot_quote_signal.py"],   # report figures
+    ["src/plot_importance.py"],
+    ["src/plot_december.py"],
+    ["score.py", "--predictions", "validation_predictions.csv",
+     "--december-predictions", "data/december_chart_inputs.csv"],
+]
+
+for step in STEPS:
+    print(f"\n######## {step[0]}", flush=True)
+    subprocess.run([sys.executable, *step], check=True)   # stop at the first error
