@@ -142,6 +142,17 @@ Caution: the October jump had already been seen in the error chart, so fold 3 wa
 - Range $839 to $884. Without the quarter-end climb, December 31 would be $21 lower.
 - Chart median $861; real Jan-Oct prices for similar loads have a median of $838.
 
+## Noise floor
+
+- 166 pairs of near-identical loads (same lane, equipment and day, weights within 5,000 lb) give a floor of about 1.16% (95% range 1.05-1.28%). The model is at 1.23%.
+
+## Business numbers
+
+- Sep-Oct error per 1,000 loads without outliers: $28,300 for the model, $78,800 for the lane-median baseline. With outliers: $84,600 and $134,400.
+- Price drop after quarter-end: Flatbed 7.6%, Reefer 4.9%, Dry Van 2.4%.
+- Checking prices more than 5% from the model flags 1.5% of loads and catches every extreme price.
+- New cities: 1.4% average error, 99.4% within 5% of the real price.
+
 ## Limits
 
 - No Nov-Dec prices in training, so no holiday effect can be learned.

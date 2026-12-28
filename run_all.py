@@ -14,6 +14,8 @@ STEPS = [
     ["src/error_analysis.py"],      # where the model fails
     ["src/intervals.py"],           # a likely price range for every load
     ["src/retraining.py"],          # does monthly retraining help?
+    ["src/noise_floor.py"],         # how low could the error go?
+    ["src/business_checks.py"],     # money backtest and recommendation numbers
     ["src/drift_check.py"],         # monitoring check that catches quote_signal
     ["src/plot_quote_signal.py"],   # report figures
     ["src/plot_importance.py"],

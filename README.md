@@ -2,7 +2,7 @@
 
 Predicts `posted_rate` for freight loads. The model trains on January–October 2025 and predicts 12,000 loads from November–December, plus a fixed-lane December chart.
 
-**Result:** mean absolute error of $29 per load (1.2%) on unseen months without outliers, and $83 with them. The best simple baseline scores $104 and $157. The full write-up is in [report/report.pdf](report/report.pdf).
+**Result:** mean absolute error of $29 per load (1.2%) on unseen months without outliers, and $83 with them. The best simple baseline scores $104 and $157. A perfect model would still be off by about 1.2%, because near-identical loads differ in price. The full write-up is in [report/report.pdf](report/report.pdf).
 
 ## Add the data first
 
@@ -30,11 +30,25 @@ python run_all.py
 
 `run_all.py` takes about 3 minutes. It runs every check and model comparison, the final predictions, the charts and `score.py`.
 
-Price one load, with a likely range:
+Price one load and see what drives the price:
 
 ```bash
-python predict.py --pickup Lexington --delivery "Fort Wayne" --distance 360 --equipment "Dry Van" --weight 32000 --date 2025-12-15
+python predict.py --pickup Lexington --delivery "Fort Wayne" --distance 360 --equipment Flatbed --weight 42000 --date 2025-12-29
 ```
+
+```
+Base rate: $2.25 per mile x 360 miles                       $   811.70
+  Equipment: Flatbed (against Dry Van)                   +7.5%     +60.97
+  Weight: 42,000 lb (against 31,508)                     +2.8%     +24.37
+  Locations (against an average pickup and delivery)     -2.3%     -20.74
+  Quarter-end climb (0 outside Mar, Jun, Sep, Dec)       +7.6%     +66.88
+  ...
+Final price                                                    $ 1,004.39
+
+Likely range (holds about 80% of prices): $985 to $1,024
+```
+
+It takes 5–10 seconds, because it trains the model first.
 
 Run the tests:
 
@@ -90,10 +104,13 @@ Average of three time-based folds, without outliers unless stated:
 | `src/error_analysis.py` | Where the model fails |
 | `src/intervals.py` | Price ranges and how often they hold |
 | `src/drift_check.py` | Monitoring check that catches the `quote_signal` flip |
+| `src/explain.py` | Breaks a price into a base rate and the effect of each input |
+| `src/noise_floor.py` | Estimates the lowest possible error |
+| `src/business_checks.py` | Money backtest and the numbers behind the recommendations |
 | `src/retraining.py` | Tests monthly retraining |
 | `src/data_checks.py` | Data-quality findings |
 | `src/robustness.py` | Repeats the calendar search on January–June only |
 | `src/sanity_checks.py` | Compares predictions with training prices |
 | `src/plot_*.py` | Report figures |
-| `predict.py` | Prices one load from the command line |
-| `tests/` | Tests for the cleaning rules, outlier rule and time split |
+| `predict.py` | Prices and explains one load from the command line |
+| `tests/` | Tests for the cleaning rules, outlier rule, jump level, time split and price breakdown |

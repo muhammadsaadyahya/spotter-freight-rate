@@ -1,4 +1,4 @@
-"""Price one load from the command line. Example:
+"""Price one load from the command line and show what drives the price. Example:
 
 python predict.py --pickup Lexington --delivery "Fort Wayne" --distance 360 --equipment "Dry Van" --weight 32000 --date 2025-12-15
 """
@@ -10,6 +10,7 @@ import pandas as pd
 sys.path.insert(0, "src")
 from common import is_outlier, load
 from error_analysis import fold_errors
+from explain import explain, show
 from intervals import price_range, range_margin
 from models import EQUIPMENT, final_model
 from validate import time_folds
@@ -51,6 +52,13 @@ one_load = pd.DataFrame([{"pickup": args.pickup, "delivery": args.delivery, "dis
                           "equipment": args.equipment, "weight": args.weight, "date": args.date,
                           "market_index": market_index, "jump_level": jump,
                           **coordinates("pickup", args.pickup), **coordinates("delivery", args.delivery)}])
-price = final_model().fit(train[~is_outlier(train, train)]).predict(one_load).iloc[0]
+model = final_model().fit(train[~is_outlier(train, train)])
+price = model.predict(one_load).iloc[0]
 low, high = price_range(price, range_margin(fold_errors(time_folds(train))))
-print(f"Predicted rate: ${price:,.2f}   likely range: ${low:,.0f} to ${high:,.0f}")
+
+print(f"\n{args.pickup} to {args.delivery}, {args.distance:,.0f} miles, {args.equipment}, "
+      f"{args.weight:,.0f} lb, {args.date.date()}")
+show(explain(model, train, one_load), args.distance)
+print(f"\nLikely range (holds about 80% of prices): ${low:,.0f} to ${high:,.0f}")
+if args.pickup not in set(train["pickup"]) or args.delivery not in set(train["delivery"]):
+    print("Note: a city is new to the model, so expect a slightly larger error.")
