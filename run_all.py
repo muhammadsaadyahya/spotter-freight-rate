@@ -6,6 +6,8 @@ STEPS = [
     ["src/data_checks.py"],         # what is wrong with the data
     ["src/validate.py"],            # folds and baselines
     ["src/compare.py"],             # every model in one table
+    ["src/outlier_classifier.py"],  # are extreme prices predictable?
+    ["src/experiments.py"],         # improvement ideas, kept or dropped
     ["src/robustness.py"],          # calendar features rediscovered on Jan-Jun
     ["src/make_predictions.py"],    # train on Jan-Oct, write both prediction files
     ["src/sanity_checks.py"],       # do the predictions look like real prices?

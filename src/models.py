@@ -13,7 +13,7 @@ QUARTER_END = [f"quarter_end_{name}" for name in EQUIPMENT]
 
 
 def make_features(df, weight_median, market=True, coords=True, calendar=True, quarter_end=True,
-                  climb_by_equipment=True):
+                  climb_by_equipment=True, jumps=True):
     """Turn loads into model inputs. No price information is used here."""
     X = pd.DataFrame({
         "log_distance": np.log(df["distance"]),
@@ -23,6 +23,8 @@ def make_features(df, weight_median, market=True, coords=True, calendar=True, qu
     })
     if market:
         X["market_index"] = df["market_index"]
+    if market and jumps:
+        X["jump_level"] = df["jump_level"]
     if coords:
         X[COORDS] = df[COORDS]
     if calendar:
@@ -75,9 +77,12 @@ class RateModel:
         self.lane_history = lane_history
         self.options = feature_options
 
+    def features(self, df):
+        return make_features(df, self.weight_median, **self.options)
+
     def fit(self, train):
         self.weight_median = train["weight"].median()
-        X = make_features(train, self.weight_median, **self.options)
+        X = self.features(train)
         target = np.log(train["rpm"])
         self.model = self.build(X).fit(X, target)
         if self.lane_history:
@@ -87,7 +92,7 @@ class RateModel:
         return self
 
     def predict(self, df):
-        X = make_features(df, self.weight_median, **self.options)
+        X = self.features(df)
         log_rpm = pd.Series(self.model.predict(X), index=df.index)
         if self.lane_history:
             log_rpm += df.join(self.lane_effect, on=["pickup", "delivery"])["lane_effect"].fillna(0)

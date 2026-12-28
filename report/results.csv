@@ -1,16 +1,40 @@
-model,MAE all,RMSE all,MAPE all,MAE,RMSE,MAPE,May-Jun,Jul-Aug,Sep-Oct,hidden cities
-Baseline 1 global median,249.25,676.94,11.56,197.56,276.89,9.37,189.83,199.15,203.69,204.2
-Baseline 2 equipment + distance band,159.9,644.21,6.99,106.69,144.32,4.71,145.07,90.0,85.01,85.63
-Baseline 3 lane + equipment,157.06,645.06,6.7,103.75,142.99,4.41,145.1,87.31,78.84,85.63
-Ridge + lane history (final),87.91,625.55,3.78,33.82,48.91,1.42,34.06,35.12,32.29,36.13
-Ridge,91.18,626.1,3.93,37.13,53.82,1.56,37.08,38.29,36.02,36.13
-"Ridge, no market_index",152.51,633.87,6.63,99.45,131.15,4.21,36.56,151.33,110.46,110.08
-"Ridge, no coordinates",107.56,628.45,4.86,53.7,72.15,2.51,54.45,54.08,52.57,53.81
-"Ridge, no calendar",124.17,635.79,5.28,70.53,96.12,2.98,50.79,50.79,110.0,109.61
-"Ridge, no market_index or calendar",131.44,638.01,5.48,77.87,104.59,3.18,141.37,50.69,41.56,41.64
-HGB,102.96,628.4,4.41,49.03,70.92,2.05,51.41,52.14,43.55,45.3
-"HGB, no market_index",119.81,630.7,5.13,66.14,92.3,2.76,53.79,100.61,44.03,45.76
-"HGB, no coordinates",115.75,630.57,5.18,61.96,84.58,2.83,64.47,62.79,58.63,60.81
-"HGB, no calendar",130.62,637.88,5.5,77.06,105.28,3.22,60.46,54.77,115.95,115.27
-HGB robust loss,103.08,628.66,4.45,49.16,70.5,2.09,52.47,50.52,44.5,47.17
-"HGB robust loss, no market_index",119.97,630.59,5.15,66.3,92.19,2.79,55.36,97.42,46.12,47.42
+model,MAE all,RMSE all,MAPE all,MAE,RMSE,MAPE,May-Jun,Jul-Aug,Sep-Oct,hidden cities,note,"gain, folds 1-2","gain, fold 3"
+Baseline 1 global median,249.25,676.94,11.56,197.56,276.89,9.37,189.83,199.15,203.69,204.2,,,
+Baseline 2 equipment + distance band,159.9,644.21,6.99,106.69,144.32,4.71,145.07,90.0,85.01,85.63,,,
+Baseline 3 lane + equipment,157.06,645.06,6.7,103.75,142.99,4.41,145.1,87.31,78.84,85.63,,,
+Ridge + lane history (final),83.32,624.82,3.6,29.18,42.39,1.23,30.75,28.43,28.35,32.95,,,
+Ridge,87.22,625.38,3.77,33.13,48.07,1.4,34.09,32.5,32.78,32.95,,,
+"Ridge, no market_index",152.51,633.87,6.63,99.45,131.15,4.21,36.56,151.33,110.46,110.08,,,
+"Ridge, no jump level",91.18,626.1,3.93,37.13,53.82,1.56,37.08,38.29,36.02,36.13,,,
+"Ridge, no coordinates",104.87,627.81,4.77,50.97,67.97,2.41,52.38,50.13,50.41,51.59,,,
+"Ridge, no calendar",130.52,637.93,5.52,76.97,104.09,3.24,58.01,49.37,123.53,123.09,,,
+"Ridge, no market_index or calendar",131.44,638.01,5.48,77.87,104.59,3.18,141.37,50.69,41.56,41.64,,,
+HGB,98.99,628.07,4.25,44.99,65.49,1.89,51.41,46.57,36.99,38.85,,,
+"HGB, no market_index",119.81,630.7,5.13,66.14,92.3,2.76,53.79,100.61,44.03,45.76,,,
+"HGB, no coordinates",113.87,630.45,5.1,60.04,82.14,2.75,64.47,60.7,54.96,55.76,,,
+"HGB, no calendar",116.13,633.48,4.91,62.38,89.11,2.61,59.8,53.49,73.85,72.97,,,
+HGB robust loss,100.17,628.22,4.32,46.2,66.73,1.96,52.47,47.96,38.18,39.94,,,
+"HGB robust loss, no market_index",119.97,630.59,5.15,66.3,92.19,2.79,55.36,97.42,46.12,47.42,,,
+Round 1 start,87.91,625.55,3.78,33.82,48.91,1.42,34.06,35.12,32.29,,starting model,,
+Round 1: jump level,83.32,624.82,3.6,29.18,42.39,1.23,30.75,28.43,28.35,,kept,5.0,3.94
+Round 1: daily change in market_index,87.87,625.55,3.78,33.78,48.86,1.41,34.08,34.96,32.31,,dropped: no real gain on folds 1-2,0.07,-0.02
+Round 1: 3-day average of market_index,87.42,625.87,3.75,33.32,48.3,1.39,35.73,31.34,32.88,,dropped: failed on fold 3,1.06,-0.59
+Round 1: 5-day average of market_index,87.09,625.77,3.74,32.99,47.81,1.38,34.71,31.23,33.02,,dropped: failed on fold 3,1.62,-0.73
+Round 1: 7-day average of market_index,86.89,625.77,3.74,32.79,47.53,1.37,34.43,30.75,33.19,,dropped: failed on fold 3,2.0,-0.9
+Round 1: equipment x distance,87.91,625.54,3.78,33.82,48.91,1.41,34.07,35.11,32.3,,dropped: no real gain on folds 1-2,0.0,-0.01
+Round 1: equipment x market_index,87.92,625.56,3.78,33.84,48.93,1.42,34.11,35.13,32.28,,dropped: no real gain on folds 1-2,-0.02,0.01
+"Round 1: blend 90% Ridge, 10% HGB",88.67,625.69,3.81,34.6,50.01,1.45,34.93,36.03,32.83,,dropped: no real gain on folds 1-2,-0.89,-0.54
+"Round 1: blend 80% Ridge, 20% HGB",89.59,625.86,3.85,35.52,51.34,1.48,36.01,37.11,33.46,,dropped: no real gain on folds 1-2,-1.97,-1.17
+"Round 1: blend 70% Ridge, 30% HGB",90.66,626.05,3.89,36.6,52.87,1.53,37.26,38.38,34.16,,dropped: no real gain on folds 1-2,-3.23,-1.87
+Round 2 start,83.32,624.82,3.6,29.18,42.39,1.23,30.75,28.43,28.35,,starting model,,
+Round 2: daily change in market_index,83.32,624.82,3.6,29.17,42.38,1.23,30.74,28.43,28.34,,dropped: no real gain on folds 1-2,0.01,0.0
+Round 2: 3-day average of market_index,83.33,624.77,3.6,29.18,42.37,1.23,30.68,28.52,28.35,,dropped: no real gain on folds 1-2,-0.01,-0.0
+Round 2: 5-day average of market_index,83.32,624.78,3.6,29.18,42.37,1.23,30.69,28.51,28.35,,dropped: no real gain on folds 1-2,-0.0,-0.0
+Round 2: 7-day average of market_index,83.32,624.8,3.6,29.18,42.37,1.23,30.72,28.46,28.35,,dropped: no real gain on folds 1-2,0.0,-0.0
+Round 2: equipment x distance,83.32,624.81,3.6,29.18,42.39,1.23,30.76,28.43,28.34,,dropped: no real gain on folds 1-2,0.0,0.01
+Round 2: equipment x market_index,83.33,624.83,3.6,29.19,42.41,1.23,30.78,28.42,28.35,,dropped: no real gain on folds 1-2,-0.01,-0.0
+"Round 2: blend 90% Ridge, 10% HGB",83.54,624.95,3.61,29.4,42.75,1.24,31.15,28.72,28.32,,dropped: no real gain on folds 1-2,-0.34,0.03
+"Round 2: blend 80% Ridge, 20% HGB",84.07,625.11,3.63,29.93,43.57,1.26,31.98,29.37,28.44,,dropped: no real gain on folds 1-2,-1.08,-0.09
+"Round 2: blend 70% Ridge, 30% HGB",84.9,625.31,3.66,30.76,44.81,1.29,33.23,30.37,28.68,,dropped: no real gain on folds 1-2,-2.21,-0.33
+Outlier classifier: gradient boosting,,,,,,,,,,,"dropped: AUC 0.48, precision 0.7%, recall 0.9%",,
+Outlier classifier: logistic regression,,,,,,,,,,,"dropped: AUC 0.51, precision 2.3%, recall 2.3%",,

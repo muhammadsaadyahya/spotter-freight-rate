@@ -14,7 +14,7 @@ from common import is_outlier, load
 from models import COORDS, QUARTER_END, final_model, make_features
 
 GROUPS = {"Distance": ["log_distance"], "Equipment": ["equipment"], "Weight": ["weight"],
-          "City locations": COORDS, "market_index": ["market_index"],
+          "City locations": COORDS, "market_index": ["market_index"], "Market jumps": ["jump_level"],
           "Quarter-end climb": QUARTER_END, "Yearly trend": ["trend"],
           "Day of week": ["day_of_week"]}
 

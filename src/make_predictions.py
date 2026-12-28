@@ -15,6 +15,7 @@ def december_loads(train, valid):
     december = pd.read_csv(DECEMBER, parse_dates=["date"])
     # market_index: that day's median across the validation loads (observed, not forecast).
     december["market_index"] = december["date"].map(valid.groupby("date")["market_index"].median())
+    december["jump_level"] = december["date"].map(valid.groupby("date")["jump_level"].first())
     # Coordinates: every city has one fixed location in the training data.
     for column in COORDS:
         city = column.split("_")[0]                      # "pickup" or "delivery"
@@ -24,7 +25,7 @@ def december_loads(train, valid):
 
 if __name__ == "__main__":
     train = load("data/train_test.csv")
-    valid = load("data/validation.csv")
+    valid = load("data/validation.csv", earlier=train)
     model = final_model().fit(train[~is_outlier(train, train)])
 
     # 1. The 12,000 validation loads, in the template's order.

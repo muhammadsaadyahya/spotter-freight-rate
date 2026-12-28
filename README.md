@@ -2,7 +2,7 @@
 
 Predicts `posted_rate` for freight loads. The model trains on January–October 2025 and predicts 12,000 loads from November–December, plus a fixed-lane December chart.
 
-**Result:** mean absolute error of $34 per load (1.4%) on unseen months without outliers, and $88 with them. The best simple baseline scores $104 and $157. The full write-up is in [report/report.pdf](report/report.pdf).
+**Result:** mean absolute error of $29 per load (1.2%) on unseen months without outliers, and $83 with them. The best simple baseline scores $104 and $157. The full write-up is in [report/report.pdf](report/report.pdf).
 
 ## Add the data first
 
@@ -28,7 +28,7 @@ python -m pip install -r requirements.txt
 python run_all.py
 ```
 
-`run_all.py` takes 2–3 minutes. It runs every check and model comparison, the final predictions, the charts and `score.py`.
+`run_all.py` takes about 3 minutes. It runs every check and model comparison, the final predictions, the charts and `score.py`.
 
 Price one load, with a likely range:
 
@@ -52,7 +52,7 @@ python -m pytest
 | `prediction_ranges.csv` | The same loads with an 80% price range |
 | `data/december_chart_inputs.csv` | December rows with `predicted_rate` filled in |
 | `scorer_results/candidate_december.png` | December chart from `score.py` |
-| `report/results.csv` | Every model on the same folds |
+| `report/results.csv` | Every model and experiment on the same folds |
 | `report/error_by_segment.csv` | Error by equipment, distance, month and new or seen city |
 | `report/report.pdf`, `report/report.docx` | The report |
 
@@ -63,14 +63,15 @@ Average of three time-based folds, without outliers unless stated:
 | Model | MAE | RMSE | MAPE | MAE, all loads |
 |---|---|---|---|---|
 | Best baseline (lane + equipment median) | $104 | $143 | 4.4% | $157 |
-| **Ridge + lane history (final)** | **$34** | **$49** | **1.4%** | **$88** |
-| Ridge | $37 | $54 | 1.6% | $91 |
-| HistGradientBoosting | $49 | $71 | 2.0% | $103 |
+| **Ridge + lane history (final)** | **$29** | **$42** | **1.2%** | **$83** |
+| Ridge | $33 | $48 | 1.4% | $87 |
+| HistGradientBoosting | $45 | $65 | 1.9% | $99 |
 
 ## Key decisions
 
 - **`quote_signal` is dropped.** Its link to price flips between positive and negative from month to month.
 - **`market_index` is used only with calendar features.** Without them it made September–October much worse.
+- **Sudden jumps in `market_index` are remembered,** because prices stay shifted afterwards.
 - **Splits follow time.** Each fold trains on earlier months and tests on the next two.
 - **The target is log(rate per mile),** converted back to dollars.
 
@@ -83,6 +84,8 @@ Average of three time-based folds, without outliers unless stated:
 | `src/validate.py` | Time folds, hidden-city test, scoring |
 | `src/baselines.py` | Three median baselines |
 | `src/compare.py` | The full results table |
+| `src/experiments.py` | Improvement ideas, each kept or dropped by a fixed rule |
+| `src/outlier_classifier.py` | Tests whether extreme prices are predictable |
 | `src/make_predictions.py` | Final training and both prediction files |
 | `src/error_analysis.py` | Where the model fails |
 | `src/intervals.py` | Price ranges and how often they hold |

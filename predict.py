@@ -27,7 +27,7 @@ if args.distance <= 0 or args.weight <= 0:
     parser.error("distance and weight must be above 0")
 
 train = load("data/train_test.csv")
-known = pd.concat([train, load("data/validation.csv")])
+known = pd.concat([train, load("data/validation.csv", earlier=train)])
 
 
 def coordinates(side, city):
@@ -43,9 +43,13 @@ if market_index is None:
     if pd.isna(market_index):
         parser.error("no market_index for this date, so please give --market-index")
 
+# Past market jumps still count, so take the level on this date or the last one before it.
+levels = known.groupby("date")["jump_level"].first()
+jump = levels[levels.index <= args.date].iloc[-1] if args.date >= levels.index[0] else 0.0
+
 one_load = pd.DataFrame([{"pickup": args.pickup, "delivery": args.delivery, "distance": args.distance,
                           "equipment": args.equipment, "weight": args.weight, "date": args.date,
-                          "market_index": market_index,
+                          "market_index": market_index, "jump_level": jump,
                           **coordinates("pickup", args.pickup), **coordinates("delivery", args.delivery)}])
 price = final_model().fit(train[~is_outlier(train, train)]).predict(one_load).iloc[0]
 low, high = price_range(price, range_margin(fold_errors(time_folds(train))))

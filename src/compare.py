@@ -19,6 +19,7 @@ MODELS = {
     "Ridge + lane history (final)": final_model(),
     "Ridge": RateModel(ridge),
     "Ridge, no market_index": RateModel(ridge, market=False),
+    "Ridge, no jump level": RateModel(ridge, jumps=False),
     "Ridge, no coordinates": RateModel(ridge, coords=False),
     "Ridge, no calendar": RateModel(ridge, calendar=False),
     "Ridge, no market_index or calendar": RateModel(ridge, market=False, calendar=False),
@@ -31,18 +32,18 @@ MODELS = {
 }
 
 
-def score(name, model, data):
-    """One table row: averages over the time folds, plus the two tests closest to the real task."""
+def score(name, model, data, hidden=True):
+    """One table row: averages over the time folds, plus the hidden-city test if asked."""
     time = evaluate({name: model}, time_folds(data))
-    hidden = evaluate({name: model}, hidden_city_folds(data))
     every = time[time["scope"] == "all loads"]
     normal = time[time["scope"] == "no outliers"]
-    hidden = hidden[hidden["scope"] == "no outliers"]
     row = {"model": name}
     row.update({f"{m} all": every[m].mean() for m in ["MAE", "RMSE", "MAPE"]})
     row.update({m: normal[m].mean() for m in ["MAE", "RMSE", "MAPE"]})
     row.update(dict(zip(["May-Jun", "Jul-Aug", "Sep-Oct"], normal["MAE"])))
-    row["hidden cities"] = hidden["MAE"].mean()
+    if hidden:
+        cities = evaluate({name: model}, hidden_city_folds(data))
+        row["hidden cities"] = cities.loc[cities["scope"] == "no outliers", "MAE"].mean()
     return row
 
 

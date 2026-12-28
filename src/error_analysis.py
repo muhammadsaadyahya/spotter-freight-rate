@@ -13,13 +13,13 @@ from models import final_model
 from validate import hidden_city_folds, time_folds
 
 
-def fold_errors(folds):
+def fold_errors(folds, **options):
     """Final-model predictions for every test load, with the error in dollars and percent."""
     parts = []
     for name, train, test in folds:
         train = train[~is_outlier(train, train)]
         test = test.assign(fold=name, outlier=is_outlier(test, train),
-                           predicted=final_model().fit(train).predict(test))
+                           predicted=final_model(**options).fit(train).predict(test))
         parts.append(test)
     result = pd.concat(parts)
     result["error"] = result["predicted"] - result["posted_rate"]
@@ -63,19 +63,26 @@ if __name__ == "__main__":
     print(f"Outliers: {len(outliers) / len(every):.1%} of loads, "
           f"{outliers['error'].abs().sum() / every['error'].abs().sum():.0%} of all dollar error")
 
-    # Residual chart: each day's average error. Random errors would hug the zero line.
+    # Residual chart: each day's average error, before and after adding the jump level.
+    # Random errors would hug the zero line.
+    before = fold_errors(time_folds(data), jumps=False)
+    before = before[~before["outlier"]]
     fig, ax = plt.subplots(figsize=(7.5, 3.4), dpi=200)
     ax.axhline(0, color="#666666", linewidth=0.8)
     for name, part in normal.groupby("fold", sort=False):
+        old = before[before["fold"] == name].groupby("date")["percent"].mean()
         daily = part.groupby("date")["percent"].mean()
-        ax.plot(daily.index, daily, color="#257de0", linewidth=2)
+        first = name == normal["fold"].iloc[0]
+        ax.plot(old.index, old, color="#f47230", linewidth=1.5, label="Without the jump level" if first else None)
+        ax.plot(daily.index, daily, color="#257de0", linewidth=2, label="Final model" if first else None)
         ax.axvline(daily.index[0], color="#bbbbbb", linewidth=0.8, linestyle=":")
         ax.text(daily.index[0], 2.6, f" {name.capitalize()}", fontsize=8.5, color="#666666")
     ax.set_ylim(-3, 3)
     ax.set_yticks([-2, -1, 0, 1, 2], ["-2%", "-1%", "0", "+1%", "+2%"])
-    ax.set_ylabel("Average error per day", color="#666666")
-    ax.set_title("Errors move together for weeks at a time (above 0 = priced too high)",
-                 loc="left", fontsize=11.5, fontweight="bold")
+    ax.set_ylabel("Average error (+ = too high)", color="#666666")
+    ax.set_title("Remembering market jumps keeps the error near zero",
+                 loc="left", fontsize=11, fontweight="bold")
+    ax.legend(loc="lower left", ncols=2, frameon=False, fontsize=8.5)
     ax.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%b"))
     ax.spines[["top", "right", "left", "bottom"]].set_visible(False)
     ax.tick_params(length=0, colors="#666666")

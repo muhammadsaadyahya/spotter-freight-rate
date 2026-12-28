@@ -21,7 +21,7 @@ def daily_price_level(df):
 
     One regression where every date gets its own effect. The date effects are the answer.
     """
-    X = make_features(df, df["weight"].median(), calendar=False).drop(columns="day_of_week")
+    X = make_features(df, df["weight"].median(), calendar=False, jumps=False).drop(columns="day_of_week")
     X["weight"] = X["weight"] / 10_000
     X["date"] = df["date"]
     model = make_pipeline(

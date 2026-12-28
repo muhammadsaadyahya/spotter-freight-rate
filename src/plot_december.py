@@ -16,7 +16,7 @@ from models import QUARTER_END, final_model, make_features
 from make_predictions import december_loads
 
 train = load("data/train_test.csv")
-december = december_loads(train, load("data/validation.csv"))
+december = december_loads(train, load("data/validation.csv", earlier=train))
 model = final_model().fit(train[~is_outlier(train, train)])
 
 X = make_features(december, model.weight_median)
