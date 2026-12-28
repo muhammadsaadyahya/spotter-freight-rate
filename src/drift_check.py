@@ -1,4 +1,4 @@
-"""A monitoring check that would have caught the quote_signal flip.
+"""A monitoring check that would have caught the change in quote_signal.
 
 For each month, compare how every input relates to distance with how it did in Jan-Mar.
 It needs no prices, so it also works on new loads before their real rates are known.

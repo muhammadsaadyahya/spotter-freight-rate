@@ -2,10 +2,11 @@
 
 Running notes for the report and the Loom script.
 
-## Headline: quote_signal flips sign
+## Headline: quote_signal is a copy, a mirror or noise
 
-- Its correlation with rate per mile is about +0.99 in Jan, Feb, Mar, Jun and Sep, about -0.99 in Apr, May, Jul and Oct, and zero in Aug.
-- In Nov-Dec it has no link to distance, as in August, so it is probably noise there. We can't confirm this without the real rates.
+- **Copy** in Jan, Feb, Mar, Jun and Sep: quote_signal = rate per mile, give or take $0.02. Correlation about +0.99.
+- **Mirror** in Apr, May, Jul and Oct: quote_signal = 4.15 - rate per mile, give or take $0.03. Correlation about -0.99.
+- **Noise** in Aug, Nov and Dec. In Nov-Dec its correlation with the model's predicted rate per mile is -0.01. The same test on October gives -0.98, so the test would have found a copy or a mirror.
 - Decision: dropped. A model that trusts it could test well and then fail on the real predictions.
 - Chart: `report/quote_signal_by_month.png`
 
@@ -33,7 +34,8 @@ There is a clear gap: every other load is between 0.80x and 1.27x of that median
 ## Split
 
 - Three time folds: train to Apr, Jun or Aug, then test on the next two months. The real task has the same gap (train to Oct, predict Nov-Dec).
-- No random split: it would let the model learn from days it is later tested on.
+- No random split: it would let the model learn from days it is later tested on. It makes the final model look 3% better ($28.2 against $29.2) and HGB 25% better ($33.6 against $45.0). Part of the gap is that random folds train on more data.
+- Overfitting is small. Training against test, average of the folds: MAE $26.3 against $29.2, MAPE 1.12% against 1.23%.
 - Outlier medians and baseline medians come from the training part only.
 - Hidden-city test: 12% of validation loads touch 8 cities that are not in training. We copy that by hiding 8 cities at a time and scoring only their loads in Sep-Oct.
 
@@ -162,6 +164,12 @@ Caution: the October jump had already been seen in the error chart, so fold 3 wa
 - Price drop after quarter-end: Flatbed 7.6%, Reefer 4.9%, Dry Van 2.4%.
 - Checking prices more than 5% from the model flags 1.5% of loads and catches every extreme price.
 - New cities: 1.4% average error, 99.4% within 5% of the real price.
+
+## Do Nov-Dec loads look different?
+
+- A classifier separates them from Jan-Oct with AUC 1.00, but only because of the date. Without the date-based inputs it is 0.80, and market_index alone gives 0.78. Without market_index as well it is 0.56, and 0.50 once loads touching the 8 new cities are left out.
+- market_index is lower in Nov-Dec (median 0.92 against 1.06) but stays inside the training range (0.72-1.10 against 0.68-1.47).
+- Past test loads with an index up to 1.10 had a MAPE of 1.21%, against 1.25% above that, so the model works at these levels.
 
 ## Limits
 

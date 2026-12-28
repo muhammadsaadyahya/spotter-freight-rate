@@ -1,4 +1,4 @@
-"""Report figure: how quote_signal's link to price flips from month to month."""
+"""Report figure: quote_signal's link to price in each month."""
 import matplotlib
 
 matplotlib.use("Agg")
@@ -24,7 +24,7 @@ ax.axhline(0, color="#666666", linewidth=0.8)
 ax.set_ylim(-1.25, 1.25)
 ax.set_yticks([-1, 0, 1])
 ax.set_ylabel("Correlation with rate per mile", color="#666666")
-ax.set_title("quote_signal tracks price, but its direction flips by month",
+ax.set_title("quote_signal copies the price, mirrors it, or is noise",
              loc="left", fontsize=12, fontweight="bold")
 ax.spines[["top", "right", "left", "bottom"]].set_visible(False)
 ax.tick_params(length=0, colors="#666666")

@@ -28,7 +28,7 @@ python -m pip install -r requirements.txt
 python run_all.py
 ```
 
-`run_all.py` takes about 3 minutes. It runs every check and model comparison, the final predictions, the charts and `score.py`.
+`run_all.py` takes about 4 minutes. It runs every check and model comparison, the final predictions, the charts and `score.py`.
 
 Price one load and see what drives the price:
 
@@ -83,10 +83,10 @@ Average of three time-based folds, without outliers unless stated:
 
 ## Key decisions
 
-- **`quote_signal` is dropped.** Its link to price flips between positive and negative from month to month.
+- **`quote_signal` is dropped.** It is a copy of the rate per mile in five months, a mirror of it ($4.15 minus the rate) in four, and noise in August, November and December.
 - **`market_index` is used only with calendar features.** Without them it made September–October much worse.
 - **Sudden jumps in `market_index` are remembered,** because prices stay shifted afterwards.
-- **Splits follow time.** Each fold trains on earlier months and tests on the next two.
+- **Splits follow time.** Each fold trains on earlier months and tests on the next two. A random split would have made the final model look 3% better than it really is, and gradient boosting 25% better.
 - **The target is log(rate per mile),** converted back to dollars.
 
 ## Code
@@ -103,7 +103,10 @@ Average of three time-based folds, without outliers unless stated:
 | `src/make_predictions.py` | Final training and both prediction files |
 | `src/error_analysis.py` | Where the model fails |
 | `src/intervals.py` | Price ranges and how often they hold |
-| `src/drift_check.py` | Monitoring check that catches the `quote_signal` flip |
+| `src/quote_signal_check.py` | Shows when `quote_signal` is a copy, a mirror or noise |
+| `src/split_checks.py` | Random split against time folds, and training error against test error |
+| `src/adversarial_validation.py` | Checks whether November–December loads look different from training |
+| `src/drift_check.py` | Monitoring check that catches the change in `quote_signal` |
 | `src/explain.py` | Breaks a price into a base rate and the effect of each input |
 | `src/extreme_prices.py` | Looks for error patterns in the extreme prices |
 | `src/metric_sensitivity.py` | Shows how scaling the predictions affects MAE, RMSE and MAPE |

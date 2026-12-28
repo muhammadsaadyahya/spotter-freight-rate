@@ -4,6 +4,7 @@ import sys
 
 STEPS = [
     ["src/data_checks.py"],         # what is wrong with the data
+    ["src/quote_signal_check.py"],  # quote_signal is a copy, a mirror or noise
     ["src/validate.py"],            # folds and baselines
     ["src/compare.py"],             # every model in one table
     ["src/outlier_classifier.py"],  # are extreme prices predictable?
@@ -18,6 +19,8 @@ STEPS = [
     ["src/business_checks.py"],     # money backtest and recommendation numbers
     ["src/extreme_prices.py"],      # what do the extreme prices look like?
     ["src/metric_sensitivity.py"],  # would scaling the predictions score better?
+    ["src/split_checks.py"],        # random split against time folds, and overfitting
+    ["src/adversarial_validation.py"],  # do Nov-Dec loads look different?
     ["src/drift_check.py"],         # monitoring check that catches quote_signal
     ["src/plot_quote_signal.py"],   # report figures
     ["src/plot_importance.py"],
