@@ -24,6 +24,12 @@ Running notes for the report and the Loom script.
 
 There is a clear gap: every other load is between 0.80x and 1.27x of that median.
 
+### Extreme prices
+
+- 340 are 2.3 to 5.3 times the expected price; 337 are divided by 2.3 to 5.7. None is near 10x, 0.1x, 2x or 0.5x, and none looks like a unit mistake.
+- There is no clear link to month, weekday, equipment or city (delivery city is borderline, p = 0.05, but it is one of six tests). There is a mild cluster around 3.1-3.3x, but nothing in the data explains it.
+- quote_signal still matches the expected price on these loads (0.99), not the posted one (0.21), so they look like errors in the price column. The cause can't be confirmed.
+
 ## Split
 
 - Three time folds: train to Apr, Jun or Aug, then test on the next two months. The real task has the same gap (train to Oct, predict Nov-Dec).
@@ -141,6 +147,10 @@ Caution: the October jump had already been seen in the error chart, so fold 3 wa
 
 - Range $839 to $884. Without the quarter-end climb, December 31 would be $21 lower.
 - Chart median $861; real Jan-Oct prices for similar loads have a median of $838.
+
+## Metric choice
+
+- Submitted unchanged, because the model targets the typical price. Raising predictions by about 1.2% cuts RMSE from $624.8 to $623.8 (0.2%) but raises MAE from $83.3 to $92.3 (11%).
 
 ## Noise floor
 

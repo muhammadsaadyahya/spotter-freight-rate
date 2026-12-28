@@ -105,6 +105,8 @@ Average of three time-based folds, without outliers unless stated:
 | `src/intervals.py` | Price ranges and how often they hold |
 | `src/drift_check.py` | Monitoring check that catches the `quote_signal` flip |
 | `src/explain.py` | Breaks a price into a base rate and the effect of each input |
+| `src/extreme_prices.py` | Looks for error patterns in the extreme prices |
+| `src/metric_sensitivity.py` | Shows how scaling the predictions affects MAE, RMSE and MAPE |
 | `src/noise_floor.py` | Estimates the lowest possible error |
 | `src/business_checks.py` | Money backtest and the numbers behind the recommendations |
 | `src/retraining.py` | Tests monthly retraining |
